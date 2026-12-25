@@ -70,13 +70,15 @@ jobs:
       # 5. EJECUTAR EXTRACTOR
       # ==========================================
 
-      - name: Buscar y validar transmisiones HLS
+      - name: Probar actualizacion IPTV
         run: |
-          echo "Iniciando búsqueda de enlaces M3U8..."
+          python scripts/probar_actualizacion.py
 
-          python scripts/actualizar_canales.py
+          echo "Comprobando modificaciones:"
+          git status --short
 
-          echo "Proceso de extracción finalizado."
+          echo "Comprobando diferencias:"
+          git diff --stat -- "IPTV MASTER1.m3u8"
 
       # ==========================================
       # 6. COMPROBAR CAMBIOS
