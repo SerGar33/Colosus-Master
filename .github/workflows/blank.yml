@@ -1,0 +1,54 @@
+name: Actualizar TC Television
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-tc
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Extraer M3U8 de TC Television
+        run: |
+          python scripts/actualizar_canales.py
+
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add "IPTV MASTER1.m3u8"
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Actualizar TC Television M3U8"
+            git push
+          else
+            echo "Sin cambios"
+          fi
