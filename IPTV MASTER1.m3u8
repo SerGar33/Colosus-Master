@@ -20,7 +20,7 @@ http://27.50.12.147:8000/play/a01r/index.m3u8
 #EXTINF:-1 tvg-id="Tc Television SD.ec" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/3/33/TC_Televisi%C3%B3n_new_logo_2020.png" group-title="GENERAL",TC TV
 http://170.244.209.30:8000/play/a0uc/index.m3u8
 #EXTINF:-1 tvg-id="Tc Television HD.ec" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/3/33/TC_Televisi%C3%B3n_new_logo_2020.png" group-title="GENERAL",TC TV HD
-http://181.119.185.32:8000/play/a005/index.m3u8?hls
+https://cdndirector.dailymotion.com/cdn/live/video/x7wijay.m3u8?sec=i6rgHM-geNlIa1pL86B6-bDUXJ98hZyVWYgNKuwLwTUQ9uRhGB1g0Cu5sgHZy9ZFNAAAhCWwMptalzDr8NZZI1_c1C1K4SjAvZ9Rx-2hJwHpgQQ8y9rjWCB9BgsAIFzb
 #EXTINF:-1 tvg-id="TVC.ec" tvg-logo="https://pbs.twimg.com/profile_images/1743008209671983104/fk4EJ9sF_400x400.jpg" group-title="GENERAL",TVC
 https://d20vw2nliscnu1.cloudfront.net/0_3/index.m3u8
 #EXTINF:-1 tvg-id="Canelatv.pa" tvg-logo="https://play-lh.googleusercontent.com/nGSJiclhwDVCsZSRlniu24xUhtI30Q-c7ODuTQv7MK5uiaZkT0fbXaC-Tf49_lKwCzs=w600-h300-pc0xffffff-pd" group-title="GENERAL",CANELA TV
