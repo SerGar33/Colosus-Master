@@ -22,7 +22,7 @@ http://170.244.209.30:8000/play/a0uc/index.m3u8
 #EXTINF:-1 tvg-id="Tc Television HD.ec" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/3/33/TC_Televisi%C3%B3n_new_logo_2020.png" group-title="GENERAL",TC TV HD
 http://181.119.185.32:8000/play/a005/index.m3u8?hls
 #EXTINF:-1 tvg-id="TVC.ec" tvg-logo="https://pbs.twimg.com/profile_images/1743008209671983104/fk4EJ9sF_400x400.jpg" group-title="GENERAL",TVC
-https://d2qsan2ut81n2k.cloudfront.net/live/19e86940-42cc-485e-80f4-89ae27c69f1b/ts:abr.m3u8
+https://ddycmnicl95kp.cloudfront.net/live/br1r5varhysm/master.m3u8
 #EXTINF:-1 tvg-id="Canelatv.pa" tvg-logo="https://play-lh.googleusercontent.com/nGSJiclhwDVCsZSRlniu24xUhtI30Q-c7ODuTQv7MK5uiaZkT0fbXaC-Tf49_lKwCzs=w600-h300-pc0xffffff-pd" group-title="GENERAL",CANELA TV
 https://cnm-ctsa.otteravision.com/cnm/ctsa/ctsa.m3u8
 #EXTINF:-1 tvg-id="Canaluno.ec" tvg-logo="https://canalunoecuador.com/wp-content/uploads/2023/04/UNO-LOGO.png" group-title="GENERAL",CANAL UNO
@@ -34,7 +34,7 @@ https://play.once.net.ec/telerama/live.tv/538.m3u8
 #EXTINF:-1 tvg-id="RTU.ec" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/c/cd/Rtu_logo_2020.png" group-title="GENERAL",RTU
 https://video1.makrodigital.com/rtu/rtu/playlist.m3u8
 #EXTINF:-1 tvg-id="UCSGTV.ec" tvg-logo="https://image.roku.com/developer_channels/prod/f5c7ba191dbb1cd5746b2c2d96092df08ae31354fab5e7834c348c75365096e0.png" group-title="GENERAL", UCSG TV
-https://stream.catomedia.net/catomedia-app/index.m3u8
+https://webcato.laouy.win/canal/index.m3u8
 #EXTINF:-1 tvg-id="AustralTV.ec" tvg-logo="https://i.imgur.com/zgGuCYL.png" group-title="GENERAL", Austral TV
 https://stmv3.voxtvhd.com.br/australtv/australtv/playlist.m3u8
 #EXTINF:-1 tvg-id="Telemar.ec"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThYd0oHzeGY__X6bHeY8ft4j6Lvw1GxllOXIdqkWmryRzx4_AjN6Cs&usqp=CAE&s" group-title="GENERAL", TelemarSD TV
@@ -132,7 +132,7 @@ https://rtvelivestream.rtve.es/rtvesec/24h/24h_main_dvr_720.m3u8
 
 ===================================================================KIDS/JUVENILES=================================================================================================================
 #EXTINF:-1 tvg-id="LOCOMOTION" tvg-name="Locomotion" tvg-logo="https://www.m3u.cl/logo/50_Locomotion.png" group-title="KIDS", Locomotion
-http://51.222.85.85:81/hls/loco/index.m3u8?PlaylistM3UCL
+http://146.19.49.197:81/live/loco_hi/index.m3u8
 #EXTINF:0 tvg-id="BABY FIRST.int" tvg-logo="https://logos-world.net/wp-content/uploads/2023/04/BabyFirstTV-Logo-2014.png" group-title="KIDS", BABY FIRST
 https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/be6f9eac-280e-4748-b866-2eb2463c1844/manifest.m3u8
 #EXTINF:0 tvg-id="BABY TV.int" tvg-logo="https://i.pinimg.com/originals/0b/7a/e2/0b7ae2c03d70e4b7059b0358719a7ffa.png" group-title="KIDS", BABY TV
