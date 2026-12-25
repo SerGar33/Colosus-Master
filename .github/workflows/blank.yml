@@ -1,55 +1,128 @@
-name: Actualizar Canales
+name: Actualizar canales IPTV
 
 on:
   schedule:
+    # Ejecutar cada 3 horas
     - cron: "17 */3 * * *"
 
+  # Permitir ejecución manual
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: actualizar-tc
+  group: actualizar-canales-iptv
   cancel-in-progress: false
 
 jobs:
   actualizar:
-
+    name: Actualizar enlaces M3U8
     runs-on: ubuntu-latest
+
+    timeout-minutes: 15
 
     steps:
 
-      steps:
-  - name: Descargar repositorio
-    uses: actions/checkout@v6
-    with:
-      ref: main
+      # ==========================================
+      # 1. DESCARGAR REPOSITORIO
+      # ==========================================
 
-  - name: Configurar Python
-    uses: actions/setup-python@v6
-    with:
-      python-version: "3.12"
+      - name: Descargar repositorio
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: true
 
-  - name: Instalar Playwright
-    run: |
-      python -m pip install --upgrade pip
-      pip install playwright
-      python -m playwright install --with-deps chromium
+      # ==========================================
+      # 2. CONFIGURAR PYTHON
+      # ==========================================
 
-  - name: Actualizar canales
-    run: python scripts/actualizar_canales.py
+      - name: Configurar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
 
-    - name: Guardar cambios
-      run: |
+      # ==========================================
+      # 3. INSTALAR DEPENDENCIAS
+      # ==========================================
+
+      - name: Instalar Playwright
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+
+      # ==========================================
+      # 4. COMPROBAR ARCHIVOS
+      # ==========================================
+
+      - name: Verificar archivos
+        run: |
+          echo "Comprobando archivos..."
+
+          test -f "scripts/actualizar_canales.py"
+          test -f "IPTV MASTER1.m3u8"
+
+          echo "Archivos encontrados correctamente."
+
+      # ==========================================
+      # 5. EJECUTAR EXTRACTOR
+      # ==========================================
+
+      - name: Buscar y validar transmisiones HLS
+        run: |
+          echo "Iniciando búsqueda de enlaces M3U8..."
+
+          python scripts/actualizar_canales.py
+
+          echo "Proceso de extracción finalizado."
+
+      # ==========================================
+      # 6. COMPROBAR CAMBIOS
+      # ==========================================
+
+      - name: Comprobar modificaciones
+        id: cambios
+        run: |
+          git add -- "IPTV MASTER1.m3u8"
+
+          if git diff --cached --quiet; then
+            echo "modificado=false" >> "$GITHUB_OUTPUT"
+            echo "No se encontraron cambios."
+          else
+            echo "modificado=true" >> "$GITHUB_OUTPUT"
+            echo "Se encontraron enlaces actualizados."
+          fi
+
+      # ==========================================
+      # 7. GUARDAR CAMBIOS
+      # ==========================================
+
+      - name: Guardar lista IPTV actualizada
+        if: steps.cambios.outputs.modificado == 'true'
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add "IPTV MASTER1.m3u8"
+          git commit -m "Actualizar enlaces IPTV automáticamente"
 
-          if ! git diff --cached --quiet; then
-            git commit -m "Actualizar TC Television M3U8"
-            git push
-          else
-            echo "Sin cambios"
-          fi
+          git push origin HEAD:main
+
+          echo "Lista IPTV actualizada correctamente."
+
+      # ==========================================
+      # 8. MOSTRAR RESULTADO
+      # ==========================================
+
+      - name: Mostrar estado final
+        if: always()
+        run: |
+          echo "=================================="
+          echo "ACTUALIZADOR IPTV"
+          echo "=================================="
+          echo "Repositorio: Colosus-Master"
+          echo "Archivo: IPTV MASTER1.m3u8"
+          echo "Canal: TC TV HD"
+          echo "Frecuencia: Cada 3 horas"
+          echo "=================================="
