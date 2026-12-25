@@ -21,7 +21,7 @@ TIEMPO_ESPERA = 30000
 
 
 # ==========================================
-# IDENTIFICAR URL M3U8 CORRECTA
+# IDENTIFICAR EL M3U8 CORRECTO
 # ==========================================
 
 def es_m3u8_correcto(url):
@@ -38,14 +38,103 @@ def es_m3u8_correcto(url):
 
 
 # ==========================================
-# EXTRAER URL AUTOMATICAMENTE
+# EXTRAER IDENTIFICADORES DE VIDEO
+# ==========================================
+
+def obtener_video_id(url):
+
+    coincidencia = re.search(
+        r"/(?:video|embed/video)/([a-zA-Z0-9]+)",
+        url
+    )
+
+    if coincidencia:
+        return coincidencia.group(1)
+
+    return None
+
+
+# ==========================================
+# INSPECCIONAR REPRODUCTORES
+# ==========================================
+
+def inspeccionar_reproductores(pagina):
+
+    print("\nInspeccionando reproductores...")
+
+    identificadores = set()
+
+    for frame in pagina.frames:
+
+        try:
+
+            url_frame = frame.url
+
+            print(
+                "[FRAME]",
+                url_frame.split("?")[0]
+            )
+
+            video_id = obtener_video_id(url_frame)
+
+            if video_id:
+                identificadores.add(video_id)
+
+            # Buscar iframes y elementos de video
+            elementos = frame.evaluate("""
+                () => {
+                    const resultado = [];
+
+                    document.querySelectorAll(
+                        "iframe, video, source"
+                    ).forEach(elemento => {
+
+                        const url =
+                            elemento.src ||
+                            elemento.getAttribute("src");
+
+                        if (url) {
+                            resultado.push(url);
+                        }
+                    });
+
+                    return resultado;
+                }
+            """)
+
+            for url in elementos:
+
+                print(
+                    "[REPRODUCTOR]",
+                    url.split("?")[0]
+                )
+
+                video_id = obtener_video_id(url)
+
+                if video_id:
+                    identificadores.add(video_id)
+
+        except Exception:
+            continue
+
+    print(
+        "\nIdentificadores encontrados:",
+        sorted(identificadores)
+    )
+
+    return identificadores
+
+
+# ==========================================
+# EXTRAER M3U8
 # ==========================================
 
 def extraer_m3u8():
 
     enlaces = []
+    observados = set()
 
-    print("\nBuscando M3U8 de TC Television...")
+    print("\nBuscando transmisión de TC Television...")
 
     with sync_playwright() as p:
 
@@ -60,7 +149,9 @@ def extraer_m3u8():
             viewport={
                 "width": 1366,
                 "height": 768
-            }
+            },
+            locale="es-EC",
+            timezone_id="America/Guayaquil"
         )
 
         pagina = contexto.new_page()
@@ -69,29 +160,32 @@ def extraer_m3u8():
 
             url = response.url
 
-            # Mostrar los enlaces M3U8 observados
-            if ".m3u8" in url.lower():
+            if ".m3u8" not in url.lower():
+                return
+
+            ruta = urlparse(url).path
+
+            if ruta not in observados:
+
+                observados.add(ruta)
 
                 print(
                     "[M3U8 OBSERVADO]",
-                    url.split("?")[0]
+                    ruta
                 )
 
-            # Filtrar exclusivamente x7wijay
             if not es_m3u8_correcto(url):
                 return
 
-            # Comprobar respuesta HTTP
             if not response.ok:
 
                 print(
-                    "Respuesta HTTP:",
+                    "[HTTP ERROR]",
                     response.status
                 )
 
                 return
 
-            # Evitar duplicados
             if url not in enlaces:
 
                 enlaces.append(url)
@@ -113,7 +207,9 @@ def extraer_m3u8():
 
             pagina.wait_for_timeout(5000)
 
-            # Intentar reproducir videos HTML5
+            inspeccionar_reproductores(pagina)
+
+            # Intentar iniciar reproductores HTML5
             for frame in pagina.frames:
 
                 try:
@@ -123,6 +219,7 @@ def extraer_m3u8():
                             document.querySelectorAll("video")
                             .forEach(video => {
                                 video.muted = true;
+
                                 video.play().catch(() => {});
                             });
                         }
@@ -134,6 +231,9 @@ def extraer_m3u8():
             pagina.wait_for_timeout(
                 TIEMPO_ESPERA
             )
+
+            # Segunda inspeccion tras cargar el video
+            inspeccionar_reproductores(pagina)
 
         except Exception as error:
 
@@ -155,8 +255,12 @@ def extraer_m3u8():
 
     if enlaces:
 
-        # Seleccionar el ultimo enlace detectado
         return enlaces[-1]
+
+    print(
+        "\nNo se detecto el manifiesto de",
+        VIDEO_ID
+    )
 
     return None
 
@@ -185,7 +289,6 @@ def actualizar_lista(nueva_url):
 
     coincidencias = []
 
-    # Buscar el canal por tvg-id
     for i, linea in enumerate(lineas):
 
         if not linea.lstrip().startswith("#EXTINF:"):
@@ -213,7 +316,6 @@ def actualizar_lista(nueva_url):
 
     inicio = coincidencias[0]
 
-    # Buscar la URL correspondiente
     for i in range(
         inicio + 1,
         len(lineas)
@@ -273,16 +375,16 @@ def actualizar_lista(nueva_url):
 
 def main():
 
-    print("=" * 50)
-    print("ACTUALIZADOR AUTOMATICO IPTV")
-    print("=" * 50)
+    print("=" * 55)
+    print("ACTUALIZADOR AUTOMATICO TC TELEVISION")
+    print("=" * 55)
 
     nueva_url = extraer_m3u8()
 
     if nueva_url is None:
 
         print(
-            "\nNo se encontro un M3U8 nuevo."
+            "\nNo se encontro la URL requerida."
         )
 
         print(
