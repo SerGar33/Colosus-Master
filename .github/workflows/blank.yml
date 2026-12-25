@@ -20,27 +20,28 @@ jobs:
 
     steps:
 
-      - name: Descargar repositorio
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      steps:
+  - name: Descargar repositorio
+    uses: actions/checkout@v6
+    with:
+      ref: main
 
-      - name: Configurar Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+  - name: Configurar Python
+    uses: actions/setup-python@v6
+    with:
+      python-version: "3.12"
 
-      - name: Instalar Playwright
-        run: |
-          pip install playwright
-          python -m playwright install --with-deps chromium
+  - name: Instalar Playwright
+    run: |
+      python -m pip install --upgrade pip
+      pip install playwright
+      python -m playwright install --with-deps chromium
 
-      - name: Extraer M3U8 de TC Television
-        run: |
-          python scripts/actualizar_canales.py
+  - name: Actualizar canales
+    run: python scripts/actualizar_canales.py
 
-      - name: Guardar cambios
-        run: |
+    - name: Guardar cambios
+      run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
