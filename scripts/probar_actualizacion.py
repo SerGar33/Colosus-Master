@@ -15,11 +15,13 @@ ARCHIVO = Path("IPTV MASTER1.m3u8")
 
 CANAL_ID = "Tc Television HD.ec"
 
+VIDEO_ID = "x7wijay"
+
 TIEMPO_ESPERA = 30000
 
 
 # ==========================================
-# IDENTIFICAR URL M3U8
+# IDENTIFICAR URL M3U8 CORRECTA
 # ==========================================
 
 def es_m3u8_correcto(url):
@@ -29,8 +31,8 @@ def es_m3u8_correcto(url):
     return (
         datos.scheme == "https"
         and datos.hostname == "cdndirector.dailymotion.com"
-        and datos.path.startswith("/cdn/live/video/")
-        and datos.path.endswith(".m3u8")
+        and datos.path ==
+        f"/cdn/live/video/{VIDEO_ID}.m3u8"
         and bool(parse_qs(datos.query).get("sec"))
     )
 
@@ -63,4 +65,26 @@ def extraer_m3u8():
 
         pagina = contexto.new_page()
 
-   
+        def detectar(response):
+
+            url = response.url
+
+            # Mostrar los enlaces M3U8 observados
+            if ".m3u8" in url.lower():
+
+                print(
+                    "[M3U8 OBSERVADO]",
+                    url.split("?")[0]
+                )
+
+            # Filtrar exclusivamente x7wijay
+            if not es_m3u8_correcto(url):
+                return
+
+            # Comprobar respuesta HTTP
+            if not response.ok:
+
+                print(
+                    "Respuesta HTTP:",
+                    response.status
+             
