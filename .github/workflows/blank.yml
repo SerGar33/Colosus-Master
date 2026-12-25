@@ -1,32 +1,27 @@
-name: Actualizar canales IPTV
+name: Actualizar enlaces M3U8
 
 on:
   schedule:
-    # Ejecutar cada 3 horas
+    # Cada tres horas
     - cron: "17 */3 * * *"
 
-  # Permitir ejecución manual
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: actualizar-canales-iptv
+  group: actualizar-iptv
   cancel-in-progress: false
 
 jobs:
   actualizar:
-    name: Actualizar enlaces M3U8
+
     runs-on: ubuntu-latest
 
     timeout-minutes: 15
 
     steps:
-
-      # ==========================================
-      # 1. DESCARGAR REPOSITORIO
-      # ==========================================
 
       - name: Descargar repositorio
         uses: actions/checkout@v6
@@ -34,18 +29,10 @@ jobs:
           ref: main
           persist-credentials: true
 
-      # ==========================================
-      # 2. CONFIGURAR PYTHON
-      # ==========================================
-
       - name: Configurar Python
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-
-      # ==========================================
-      # 3. INSTALAR DEPENDENCIAS
-      # ==========================================
 
       - name: Instalar Playwright
         run: |
@@ -53,88 +40,30 @@ jobs:
           python -m pip install playwright
           python -m playwright install --with-deps chromium
 
-      # ==========================================
-      # 4. COMPROBAR ARCHIVOS
-      # ==========================================
-
       - name: Verificar archivos
         run: |
-          echo "Comprobando archivos..."
+          echo "Comprobando archivos"
 
-          if [ -f "scripts/probar_actualizacion.py" ]; then
-            echo "Script Python encontrado"
-          else
-            echo "ERROR: No existe el script Python"
-            exit 1
-          fi
+          test -f "scripts/probar_actualizacion.py"
+          test -f "IPTV MASTER1.m3u8"
 
-          if [ -f "IPTV MASTER1.m3u8" ]; then
-            echo "Lista IPTV encontrada"
-          else
-            echo "ERROR: No existe la lista IPTV"
-            exit 1
-          fi
+          echo "Archivos encontrados"
 
-          echo "Verificacion completada correctamente"
-
-      # ==========================================
-      # 5. EJECUTAR EXTRACTOR
-      # ==========================================
-
-      - name: Probar actualizacion IPTV
-        run: python scripts/probar_actualizacion.py
-
-          echo "Comprobando modificaciones:"
-          git status --short
-
-          echo "Comprobando diferencias:"
-          git diff --stat -- "IPTV MASTER1.m3u8"
-
-      # ==========================================
-      # 6. COMPROBAR CAMBIOS
-      # ==========================================
-
-      - name: Comprobar modificaciones
-        id: cambios
+      - name: Extraer y actualizar M3U8
         run: |
-          git add -- "IPTV MASTER1.m3u8"
+          python scripts/probar_actualizacion.py
 
-          if git diff --cached --quiet; then
-            echo "modificado=false" >> "$GITHUB_OUTPUT"
-            echo "No se encontraron cambios."
-          else
-            echo "modificado=true" >> "$GITHUB_OUTPUT"
-            echo "Se encontraron enlaces actualizados."
-          fi
-
-      # ==========================================
-      # 7. GUARDAR CAMBIOS
-      # ==========================================
-
-      - name: Guardar lista IPTV actualizada
-        if: steps.cambios.outputs.modificado == 'true'
+      - name: Guardar cambios
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git commit -m "Actualizar enlaces IPTV automáticamente"
+          git add -- "IPTV MASTER1.m3u8"
 
-          git push origin HEAD:main
-
-          echo "Lista IPTV actualizada correctamente."
-
-      # ==========================================
-      # 8. MOSTRAR RESULTADO
-      # ==========================================
-
-      - name: Mostrar estado final
-        if: always()
-        run: |
-          echo "=================================="
-          echo "ACTUALIZADOR IPTV"
-          echo "=================================="
-          echo "Repositorio: Colosus-Master"
-          echo "Archivo: IPTV MASTER1.m3u8"
-          echo "Canal: TC TV HD"
-          echo "Frecuencia: Cada 3 horas"
-          echo "=================================="
+          if git diff --cached --quiet; then
+            echo "No hay cambios"
+          else
+            git commit -m "Actualizar enlace TC Television"
+            git push origin HEAD:main
+            echo "Repositorio actualizado"
+          fi
