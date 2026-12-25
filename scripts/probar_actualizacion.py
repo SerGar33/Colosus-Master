@@ -68,6 +68,12 @@ def extraer_m3u8():
 
             url = response.url
 
+            if ".m3u8" in url.lower():
+        print(
+            "[M3U8 OBSERVADO]",
+            url.split("?")[0]
+        )
+
             if not es_m3u8_correcto(url):
                 return
 
