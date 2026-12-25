@@ -1,30 +1,30 @@
 import re
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs
 
 from playwright.sync_api import sync_playwright
 
 
-# ==================================================
+# ==========================================
 # CONFIGURACION
-# ==================================================
+# ==========================================
+
+PAGINA = "https://tctelevision.com/envivo/"
 
 ARCHIVO = Path("IPTV MASTER1.m3u8")
 
 CANAL_ID = "Tc Television HD.ec"
-
-PAGINA = "https://tctelevision.com/envivo/"
 
 VIDEO_ID = "x7wijay"
 
 TIEMPO_ESPERA = 30000
 
 
-# ==================================================
-# VALIDAR URL DEL CANAL
-# ==================================================
+# ==========================================
+# IDENTIFICAR URL M3U8
+# ==========================================
 
-def es_url_correcta(url):
+def es_m3u8_correcto(url):
 
     datos = urlparse(url)
 
@@ -33,85 +33,19 @@ def es_url_correcta(url):
         and datos.hostname == "cdndirector.dailymotion.com"
         and datos.path ==
         f"/cdn/live/video/{VIDEO_ID}.m3u8"
-        and bool(datos.query)
+        and bool(parse_qs(datos.query).get("sec"))
     )
 
 
-# ==================================================
-# VALIDAR MANIFIESTO HLS
-# ==================================================
-
-def validar_hls(contenido):
-
-    if not contenido:
-        return False
-
-    lineas = [
-        linea.strip()
-        for linea in contenido.splitlines()
-        if linea.strip()
-    ]
-
-    if not lineas:
-        return False
-
-    if lineas[0] != "#EXTM3U":
-        return False
-
-    # Comprobar que contiene variantes multimedia
-    for indice, linea in enumerate(lineas):
-
-        if not linea.startswith("#EXT-X-STREAM-INF:"):
-            continue
-
-        codecs = re.search(
-            r'CODECS="([^"]+)"',
-            linea,
-            re.IGNORECASE
-        )
-
-        if codecs:
-
-            valor = codecs.group(1).lower()
-
-            codecs_video = (
-                "avc1",
-                "hvc1",
-                "hev1",
-                "av01",
-                "vp09"
-            )
-
-            if not any(
-                codec in valor
-                for codec in codecs_video
-            ):
-                continue
-
-        # Comprobar URI de la variante
-        for siguiente in lineas[indice + 1:]:
-
-            if siguiente.startswith("#EXT-X-STREAM-INF:"):
-                break
-
-            if siguiente.startswith("#"):
-                continue
-
-            if siguiente:
-                return True
-
-    return False
-
-
-# ==================================================
-# EXTRAER M3U8 AUTOMATICAMENTE
-# ==================================================
+# ==========================================
+# EXTRAER URL AUTOMATICAMENTE
+# ==========================================
 
 def extraer_m3u8():
 
-    encontrados = {}
+    enlaces = []
 
-    print("\nBuscando transmisión de TC Television...")
+    print("\nBuscando M3U8 de TC Television...")
 
     with sync_playwright() as p:
 
@@ -131,55 +65,30 @@ def extraer_m3u8():
 
         pagina = contexto.new_page()
 
-        def detectar(request):
+        def detectar(response):
 
-            url = request.url
+            url = response.url
 
-            if not es_url_correcta(url):
+            if not es_m3u8_correcto(url):
                 return
 
-            try:
+            if not response.ok:
+                print(
+                    "Respuesta HTTP:",
+                    response.status
+                )
+                return
 
-                respuesta = request.response()
+            if url not in enlaces:
 
-                if not respuesta:
-                    return
-
-                if not respuesta.ok:
-
-                    print(
-                        "Respuesta HTTP:",
-                        respuesta.status
-                    )
-
-                    return
-
-                contenido = respuesta.text()
-
-                if validar_hls(contenido):
-
-                    encontrados[url] = True
-
-                    print(
-                        "[M3U8 VALIDADO]",
-                        url.split("?")[0]
-                    )
-
-                else:
-
-                    print(
-                        "[MANIFIESTO NO VALIDADO]",
-                        url.split("?")[0]
-                    )
-
-            except Exception as error:
+                enlaces.append(url)
 
                 print(
-                    "Error al analizar respuesta:",
-                    str(error)[:150]
+                    "[M3U8 DETECTADO]",
+                    url.split("?")[0]
                 )
 
-        contexto.on("requestfinished", detectar)
+        contexto.on("response", detectar)
 
         try:
 
@@ -191,7 +100,7 @@ def extraer_m3u8():
 
             pagina.wait_for_timeout(5000)
 
-            # Intentar iniciar reproductores HTML5
+            # Intentar reproducir videos HTML5
             for frame in pagina.frames:
 
                 try:
@@ -226,41 +135,26 @@ def extraer_m3u8():
             contexto.close()
             navegador.close()
 
-    enlaces = list(encontrados)
-
     print(
-        "\nManifiestos validos:",
+        "\nTotal de enlaces detectados:",
         len(enlaces)
     )
 
-    if len(enlaces) == 1:
-        return enlaces[0]
+    if enlaces:
 
-    if len(enlaces) > 1:
-
-        print(
-            "Se encontraron varios enlaces validos."
-        )
-
-        print(
-            "Se conserva la URL anterior para "
-            "evitar seleccionar una incorrecta."
-        )
+        # Utilizar la URL capturada mas recientemente
+        return enlaces[-1]
 
     return None
 
 
-# ==================================================
-# ACTUALIZAR ARCHIVO IPTV
-# ==================================================
+# ==========================================
+# ACTUALIZAR LISTA IPTV
+# ==========================================
 
 def actualizar_lista(nueva_url):
 
-    print("\nBuscando archivo IPTV...")
-
-    print("Directorio:", Path.cwd())
-
-    print("Archivo:", ARCHIVO.resolve())
+    print("\nActualizando lista IPTV...")
 
     if not ARCHIVO.is_file():
 
@@ -278,7 +172,6 @@ def actualizar_lista(nueva_url):
 
     coincidencias = []
 
-    # Buscar canal por tvg-id
     for i, linea in enumerate(lineas):
 
         if not linea.lstrip().startswith("#EXTINF:"):
@@ -294,7 +187,7 @@ def actualizar_lista(nueva_url):
             coincidencias.append(i)
 
     print(
-        "Canales encontrados:",
+        "Entradas del canal:",
         len(coincidencias)
     )
 
@@ -306,7 +199,6 @@ def actualizar_lista(nueva_url):
 
     inicio = coincidencias[0]
 
-    # Buscar la URL correspondiente
     for i in range(
         inicio + 1,
         len(lineas)
@@ -348,35 +240,29 @@ def actualizar_lista(nueva_url):
 
         print("Linea modificada:", i + 1)
 
-        print(
-            "Manifiesto:",
-            nueva_url.split("?")[0]
-        )
-
         return True
 
     raise ValueError(
-        "No se encontro una URL debajo del canal."
+        "No se encontro la URL del canal."
     )
 
 
-# ==================================================
+# ==========================================
 # PROGRAMA PRINCIPAL
-# ==================================================
+# ==========================================
 
 def main():
 
-    print("=" * 55)
-    print("ACTUALIZADOR AUTOMATICO TC TELEVISION")
-    print("=" * 55)
+    print("=" * 50)
+    print("ACTUALIZADOR AUTOMATICO IPTV")
+    print("=" * 50)
 
     nueva_url = extraer_m3u8()
 
-    if not nueva_url:
+    if nueva_url is None:
 
         print(
-            "\nNo se encontro un manifiesto "
-            "HLS valido y unico."
+            "\nNo se encontro un M3U8 nuevo."
         )
 
         print(
@@ -386,7 +272,7 @@ def main():
         return
 
     print(
-        "\nEnlace seleccionado:",
+        "\nURL seleccionada:",
         nueva_url.split("?")[0]
     )
 
