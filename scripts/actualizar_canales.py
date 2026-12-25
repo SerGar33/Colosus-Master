@@ -67,6 +67,8 @@ def buscar_stream():
         navegador.close()
 
     return sorted(enlaces)
+
+
 def actualizar_canal(nueva_url):
 
     contenido = ARCHIVO.read_text(
