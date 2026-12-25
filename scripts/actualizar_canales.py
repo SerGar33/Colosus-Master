@@ -84,21 +84,11 @@ def actualizar_canal(nueva_url):
         if not linea.startswith("#EXTINF:"):
             continue
 
-        # Identificar el canal por tvg-id
-        coincidencia = re.search(
-            r'tvg-id="([^"]+)"',
-            linea
-        )
+        nombre = linea.strip().rsplit(",", 1)[-1].strip()
 
-        if not coincidencia:
+        if nombre.casefold() != CANAL.casefold():
             continue
 
-        if coincidencia.group(1) != CANAL:
-            continue
-
-        print(f"Canal encontrado: {CANAL}")
-
-        # Buscar la URL debajo de EXTINF
         for j in range(i + 1, len(lineas)):
 
             texto = lineas[j].strip()
@@ -109,17 +99,10 @@ def actualizar_canal(nueva_url):
             if texto and not texto.startswith("#"):
 
                 if texto == nueva_url:
-                    print("La URL ya está actualizada.")
+                    print("El enlace ya está actualizado.")
                     return
 
-                print(f"URL anterior: {texto}")
-                print(f"URL nueva: {nueva_url}")
-
-                salto = (
-                    "\r\n"
-                    if lineas[j].endswith("\r\n")
-                    else "\n"
-                )
+                salto = "\r\n" if lineas[j].endswith("\r\n") else "\n"
 
                 lineas[j] = nueva_url + salto
 
@@ -136,11 +119,10 @@ def actualizar_canal(nueva_url):
             encoding="utf-8"
         )
 
-        print("TC TV HD actualizado correctamente.")
+        print("TC Televisión actualizado correctamente.")
 
     else:
-
-        print("No se encontró el canal o su URL.")
+        print("No se encontró el canal en la lista.")
 
 
 def main():
