@@ -141,3 +141,31 @@ def actualizar_canal(nueva_url):
     else:
 
         print("No se encontró el canal o su URL.")
+
+
+def main():
+
+    print("Buscando transmisión de TC Televisión...")
+
+    enlaces = buscar_stream()
+
+    if len(enlaces) == 1:
+
+        actualizar_canal(enlaces[0])
+
+    elif len(enlaces) > 1:
+
+        print("Se encontraron varios enlaces:")
+        for enlace in enlaces:
+            print(enlace)
+
+        print("No se actualiza para evitar elegir uno incorrecto.")
+
+    else:
+
+        print("No se encontró ningún M3U8.")
+        print("Se conserva el enlace anterior.")
+
+
+if __name__ == "__main__":
+    main()
