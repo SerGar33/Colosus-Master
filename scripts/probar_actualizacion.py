@@ -31,11 +31,10 @@ def es_m3u8_correcto(url):
     return (
         datos.scheme == "https"
         and datos.hostname == "cdndirector.dailymotion.com"
-        and datos.path ==
-        f"/cdn/live/video/{VIDEO_ID}.m3u8"
+        and datos.path.startswith("/cdn/live/video/")
+        and datos.path.endswith(".m3u8")
         and bool(parse_qs(datos.query).get("sec"))
     )
-
 
 # ==========================================
 # EXTRAER URL AUTOMATICAMENTE
