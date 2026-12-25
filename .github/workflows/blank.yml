@@ -71,8 +71,7 @@ jobs:
       # ==========================================
 
       - name: Probar actualizacion IPTV
-        run: |
-          python scripts/probar_actualizacion.py
+        run: python scripts/probar_actualizacion.py
 
           echo "Comprobando modificaciones:"
           git status --short
