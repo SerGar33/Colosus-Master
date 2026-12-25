@@ -1,3 +1,72 @@
+import re
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+# CONFIGURACIÓN
+PAGINA = "https://tctelevision.com/envivo/"
+CANAL = "Tc Television HD.ec"
+ARCHIVO = Path("IPTV MASTER1.m3u8")
+
+
+def buscar_stream():
+
+    enlaces = set()
+
+    with sync_playwright() as p:
+
+        navegador = p.chromium.launch(
+            headless=True,
+            args=["--autoplay-policy=no-user-gesture-required"]
+        )
+
+        contexto = navegador.new_context(
+            viewport={"width": 1366, "height": 768}
+        )
+
+        pagina = contexto.new_page()
+
+        def detectar(response):
+
+            url = response.url
+
+            if ".m3u8" in url.lower():
+                enlaces.add(url)
+                print("Detectado:", url)
+
+        contexto.on("response", detectar)
+
+        try:
+            pagina.goto(
+                PAGINA,
+                wait_until="domcontentloaded",
+                timeout=60000
+            )
+
+            # Intentar reproducir vídeos HTML5
+            for frame in pagina.frames:
+
+                try:
+                    frame.evaluate("""
+                        () => {
+                            document.querySelectorAll('video')
+                            .forEach(v => {
+                                v.muted = true;
+                                v.play().catch(() => {});
+                            });
+                        }
+                    """)
+
+                except Exception:
+                    pass
+
+            pagina.wait_for_timeout(20000)
+
+        except Exception as error:
+            print("Error:", error)
+
+        navegador.close()
+
+    return sorted(enlaces)
 def actualizar_canal(nueva_url):
 
     contenido = ARCHIVO.read_text(
