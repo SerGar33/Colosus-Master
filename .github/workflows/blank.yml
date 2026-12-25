@@ -2,7 +2,6 @@ name: Actualizar TC Television IPTV
 
 on:
   schedule:
-    # Ejecutar cada tres horas
     - cron: "17 */3 * * *"
 
   workflow_dispatch:
@@ -17,17 +16,11 @@ concurrency:
 jobs:
   actualizar:
 
-    name: Actualizar audio y video
-
     runs-on: ubuntu-latest
 
     timeout-minutes: 15
 
     steps:
-
-      # =====================================
-      # DESCARGAR REPOSITORIO
-      # =====================================
 
       - name: Descargar repositorio
         uses: actions/checkout@v6
@@ -35,18 +28,10 @@ jobs:
           ref: main
           persist-credentials: true
 
-      # =====================================
-      # CONFIGURAR PYTHON
-      # =====================================
-
       - name: Configurar Python
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-
-      # =====================================
-      # INSTALAR PLAYWRIGHT
-      # =====================================
 
       - name: Instalar Playwright
         run: |
@@ -54,30 +39,16 @@ jobs:
           python -m pip install playwright
           python -m playwright install --with-deps chromium
 
-      # =====================================
-      # VERIFICAR ARCHIVOS
-      # =====================================
-
       - name: Verificar archivos
         run: |
-          echo "Comprobando archivos"
-
           test -f "scripts/probar_actualizacion.py"
           test -f "IPTV MASTER1.m3u8"
 
           echo "Archivos encontrados correctamente"
 
-      # =====================================
-      # EXTRAER AUDIO Y VIDEO
-      # =====================================
-
       - name: Extraer y actualizar TC Television
         run: |
           python scripts/probar_actualizacion.py
-
-      # =====================================
-      # GUARDAR CAMBIOS
-      # =====================================
 
       - name: Guardar cambios en GitHub
         run: |
@@ -91,15 +62,8 @@ jobs:
           fi
 
           if git diff --cached --quiet; then
-
-            echo "No hay cambios que guardar"
-
+            echo "No hay cambios"
           else
-
             git commit -m "Actualizar TC Television audio y video"
-
             git push origin HEAD:main
-
-            echo "Repositorio actualizado correctamente"
-
           fi
