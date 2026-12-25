@@ -1,84 +1,151 @@
 import re
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urlparse
 
 from playwright.sync_api import sync_playwright
 
 
-# =====================================================
+# ==========================================
 # CONFIGURACION
-# =====================================================
+# ==========================================
 
 PAGINA = "https://tctelevision.com/envivo/"
-CANAL_ID = "Tc Television HD.ec"
-VIDEO_ID = "x84cxl0"
-
 ARCHIVO = Path("IPTV MASTER1.m3u8")
 
-TIEMPO_CARGA = 20000
-TIMEOUT = 15000
+CANAL_ID = "Tc Television HD.ec"
+VIDEO_ID = "x7wijay"
+
+ESPERA_MS = 25000
 
 
-# =====================================================
-# VALIDACIONES BASICAS
-# =====================================================
+# ==========================================
+# IDENTIFICAR MANIFIESTOS
+# ==========================================
 
-def url_valida(url):
+def es_candidato(url):
+
     datos = urlparse(url)
 
     return (
         datos.scheme == "https"
-        and bool(datos.netloc)
-        and ".m3u8" in datos.path.lower()
+        and datos.hostname == "cdndirector.dailymotion.com"
+        and datos.path ==
+        f"/cdn/live/video/{VIDEO_ID}.m3u8"
     )
 
 
-def es_video_correcto(url):
-    return (
-        VIDEO_ID in url
-        and url_valida(url)
-        and (
-            urlparse(url).hostname or ""
-        ).endswith("dailymotion.com")
-    )
+def analizar_hls(texto):
+
+    lineas = [
+        linea.strip()
+        for linea in texto.splitlines()
+        if linea.strip()
+    ]
+
+    if not lineas or lineas[0] != "#EXTM3U":
+        return False
+
+    # Buscar variantes de video
+    for indice, linea in enumerate(lineas):
+
+        if not linea.startswith("#EXT-X-STREAM-INF:"):
+            continue
+
+        atributos = linea.upper()
+
+        # Rechazar variantes declaradas solo como audio
+        codecs = re.search(
+            r'CODECS="([^"]+)"',
+            linea,
+            re.IGNORECASE
+        )
+
+        if codecs:
+            valor = codecs.group(1).lower()
+
+            if not any(
+                codec in valor
+                for codec in (
+                    "avc1", "hvc1", "hev1",
+                    "av01", "vp09"
+                )
+            ):
+                continue
+
+        # Comprobar que tenga URI
+        for siguiente in lineas[indice + 1:]:
+
+            if siguiente.startswith("#EXT-X-STREAM-INF:"):
+                break
+
+            if siguiente.startswith("#"):
+                continue
+
+            if siguiente:
+                return True
+
+    return False
 
 
-def obtener_referer():
-    return {
-        "Referer": PAGINA,
-        "Origin": "https://tctelevision.com"
-    }
-
-
-# =====================================================
-# DETECTAR ENLACES
-# =====================================================
+# ==========================================
+# EXTRAER DESDE EL NAVEGADOR
+# ==========================================
 
 def buscar_stream(contexto):
 
-    encontrados = set()
+    encontrados = {}
 
     pagina = contexto.new_page()
 
-    def detectar(response):
+    def procesar_solicitud(request):
 
-        url = response.url
+        url = request.url
 
-        if not es_video_correcto(url):
+        if not es_candidato(url):
             return
 
-        if not response.ok:
-            return
+        try:
 
-        if url not in encontrados:
-            encontrados.add(url)
+            respuesta = request.response()
+
+            if not respuesta:
+                return
+
+            if not respuesta.ok:
+                print(
+                    "Respuesta HTTP:",
+                    respuesta.status
+                )
+                return
+
+            contenido = respuesta.text()
+
+            valido = analizar_hls(contenido)
+
+            encontrados[url] = valido
+
+            if valido:
+                print(
+                    "[HLS VALIDO]",
+                    url.split("?")[0]
+                )
+            else:
+                print(
+                    "[HLS NO VALIDADO]",
+                    url.split("?")[0]
+                )
+
+        except Exception as error:
 
             print(
-                "[DETECTADO]",
-                url.split("?")[0]
+                "Error de lectura:",
+                str(error)[:150]
             )
 
-    contexto.on("response", detectar)
+    contexto.on(
+        "requestfinished",
+        procesar_solicitud
+    )
 
     try:
 
@@ -92,7 +159,6 @@ def buscar_stream(contexto):
 
         pagina.wait_for_timeout(5000)
 
-        # Intentar iniciar reproductores HTML5
         for frame in pagina.frames:
 
             try:
@@ -110,176 +176,189 @@ def buscar_stream(contexto):
             except Exception:
                 pass
 
-        pagina.wait_for_timeout(TIEMPO_CARGA)
+        pagina.wait_for_timeout(ESPERA_MS)
 
     except Exception as error:
 
-        print("Error al abrir la pagina:", error)
+        print(
+            "Error de navegacion:",
+            str(error)[:200]
+        )
 
     finally:
 
         pagina.close()
 
-    return sorted(encontrados)
-
-
-# =====================================================
-# VALIDAR MANIFIESTO HLS
-# =====================================================
-
-def descargar_manifiesto(contexto, url):
-
-    try:
-
-        respuesta = contexto.request.get(
-            url,
-            headers=obtener_referer(),
-            timeout=TIMEOUT
-        )
-
-        if not respuesta.ok:
-
-            print(
-                "HTTP:",
-                respuesta.status
-            )
-
-            return None
-
-        texto = respuesta.text()
-
-        if len(texto) > 2_000_000:
-            print("Manifiesto demasiado grande.")
-            return None
-
-        return texto
-
-    except Exception as error:
-
-        print(
-            "Error de validacion:",
-            str(error)[:200]
-        )
-
-        return None
-
-
-def analizar_hls(texto):
-
-    if not texto:
-        return None
-
-    lineas = [
-        linea.strip()
-        for linea in texto.splitlines()
-        if linea.strip()
+    validos = [
+        url
+        for url, valido in encontrados.items()
+        if valido
     ]
 
-    if not lineas:
-        return None
+    print(
+        "\nManifiestos validos encontrados:",
+        len(validos)
+    )
 
-    if lineas[0] != "#EXTM3U":
-        return None
+    return validos
 
-    # Detectar lista maestra
-    if any(
-        linea.startswith("#EXT-X-STREAM-INF:")
-        for linea in lineas
+
+# ==========================================
+# ACTUALIZAR CANAL
+# ==========================================
+
+def actualizar_canal(nueva_url):
+
+    if not ARCHIVO.exists():
+
+        print("ERROR: No existe el archivo IPTV.")
+        return False
+
+    contenido = ARCHIVO.read_text(
+        encoding="utf-8"
+    )
+
+    lineas = contenido.splitlines(
+        keepends=True
+    )
+
+    posiciones = []
+
+    for indice, linea in enumerate(lineas):
+
+        if not linea.startswith("#EXTINF:"):
+            continue
+
+        coincidencia = re.search(
+            r'tvg-id="([^"]+)"',
+            linea
+        )
+
+        if (
+            coincidencia
+            and coincidencia.group(1) == CANAL_ID
+        ):
+            posiciones.append(indice)
+
+    if len(posiciones) != 1:
+
+        print(
+            "ERROR: Entradas del canal:",
+            len(posiciones)
+        )
+
+        return False
+
+    indice = posiciones[0]
+
+    for siguiente in range(
+        indice + 1,
+        len(lineas)
     ):
 
-        variantes = []
+        actual = lineas[siguiente].strip()
 
-        for i, linea in enumerate(lineas):
+        if actual.startswith("#EXTINF:"):
+            break
 
-            if not linea.startswith(
-                "#EXT-X-STREAM-INF:"
-            ):
-                continue
+        if not actual or actual.startswith("#"):
+            continue
 
-            # Excluir variantes declaradas solo como audio
-            codecs = re.search(
-                r'CODECS="([^"]+)"',
-                linea
-            )
+        if actual == nueva_url:
 
-            if codecs:
+            print("La URL ya esta actualizada.")
+            return False
 
-                valor = codecs.group(1).lower()
+        salto = (
+            "\r\n"
+            if lineas[siguiente].endswith("\r\n")
+            else "\n"
+        )
 
-                codecs_video = (
-                    "avc1",
-                    "hvc1",
-                    "hev1",
-                    "av01",
-                    "vp09"
+        lineas[siguiente] = nueva_url + salto
+
+        ARCHIVO.write_text(
+            "".join(lineas),
+            encoding="utf-8",
+            newline=""
+        )
+
+        print(
+            "\nTC TV HD actualizado correctamente."
+        )
+
+        return True
+
+    print("ERROR: No se encontro la URL del canal.")
+    return False
+
+
+# ==========================================
+# PROGRAMA PRINCIPAL
+# ==========================================
+
+def main():
+
+    print("=" * 55)
+    print("ACTUALIZADOR TC TELEVISION")
+    print("=" * 55)
+
+    with sync_playwright() as playwright:
+
+        navegador = playwright.chromium.launch(
+            headless=True,
+            args=[
+                "--autoplay-policy=no-user-gesture-required"
+            ]
+        )
+
+        contexto = navegador.new_context(
+            viewport={
+                "width": 1366,
+                "height": 768
+            }
+        )
+
+        try:
+
+            enlaces = buscar_stream(contexto)
+
+            if not enlaces:
+
+                print(
+                    "\nNo se encontro un manifiesto "
+                    "HLS valido para x7wijay."
                 )
 
-                if not any(
-                    codec in valor
-                    for codec in codecs_video
-                ):
-                    continue
+                print(
+                    "La lista IPTV no se modificara."
+                )
 
-            for siguiente in lineas[i + 1:]:
+                return
 
-                if siguiente.startswith(
-                    "#EXT-X-STREAM-INF:"
-                ):
-                    break
+            # No elegir arbitrariamente entre
+            # manifiestos diferentes
+            if len(enlaces) != 1:
 
-                if not siguiente.startswith("#"):
+                print(
+                    "\nSe encontraron varios manifiestos."
+                )
 
-                    variantes.append(siguiente)
-                    break
+                print(
+                    "No se actualiza para evitar errores."
+                )
 
-        if variantes:
+                return
 
-            return {
-                "tipo": "master",
-                "variantes": variantes
-            }
+            actualizar_canal(enlaces[0])
 
-        return None
+        finally:
 
-    # Detectar lista de segmentos
-    if (
-        any(
-            linea.startswith("#EXT-X-TARGETDURATION:")
-            for linea in lineas
-        )
-        and any(
-            linea.startswith("#EXTINF:")
-            for linea in lineas
-        )
-        and any(
-            not linea.startswith("#")
-            for linea in lineas
-        )
-    ):
+            contexto.close()
+            navegador.close()
 
-        return {
-            "tipo": "media",
-            "variantes": []
-        }
-
-    return None
+    print("\nProceso finalizado.")
 
 
-def validar_manifiesto(contexto, url):
-
-    print(
-        "\nValidando:",
-        url.split("?")[0]
-    )
-
-    texto = descargar_manifiesto(
-        contexto,
-        url
-    )
-
-    resultado = analizar_hls(texto)
-
-    if not resultado:
-
-        print("Manifiesto HLS invalido.")
-      
+if __name__ == "__main__":
+    main()
