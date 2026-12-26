@@ -16,7 +16,7 @@ https://us-b4-p-e-qg12.cdn.mdstrm.com/live-stream-gdai/6a233703aa86429263ce17ec/
 #EXTINF:-1 tvg-id="Teleamazonas costa.ec" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e6/Logoteleamazonas.png" group-title="GENERAL",Teleamazonas Costa
 https://us-b4-p-e-jn18.cdn.mdstrm.com/live-stream-gdai/6a0dedcb6c7d568efdc8e0d9/linear/hls/pa/event/hIxrFIbNQ5mNHdQbIkMFfA/stream/03da3e28-4cd5-4e67-91c8-4c360939619d:TUL/variant/570507e6c893dc566d802f3555969e9d/bandwidth/1927200.m3u8
 #EXTINF:-1 tvg-id="Gamavision.ec" tvg-logo="https://images.seeklogo.com/logo-png/61/2/gama-tv-fondo-rojo-logo-png_seeklogo-611746.png" group-title="GENERAL",GAMAVISION
-http://27.50.12.147:8000/play/a01r/index.m3u8
+https://stream.esradioecuador.com/hls-abr/stream_480p.m3u8
 #EXTINF:-1 tvg-id="Tc Television SD.ec" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/3/33/TC_Televisi%C3%B3n_new_logo_2020.png" group-title="GENERAL",TC TV
 http://170.244.209.30:8000/play/a0uc/index.m3u8
 #EXTINF:-1 tvg-id="Tc Television HD.ec" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/3/33/TC_Televisi%C3%B3n_new_logo_2020.png" group-title="GENERAL",TC TV HD
