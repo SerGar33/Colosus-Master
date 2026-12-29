@@ -76,9 +76,9 @@ https://video2.makrodigital.com/zaracay/zaracay/playlist.m3u8
 #EXTINF:-1 tvg-id="VitoTVO.ec" tvg-logo="https://vitotvo.com/wp-content/uploads/2023/12/LOGO-DV.png" group-title="GENERAL",VITO TVO
 https://live-ak.vimeocdn.com/exp=1774394707~acl=%2F2079aa45-6081-47be-82dd-d177f256047c_fmp4%2F%2A~hmac=b16ad88a35a1d9dffd68bb18466580d23bf3920aa8f86b72208b9611b93d4242/2079aa45-6081-47be-82dd-d177f256047c_fmp4/avc/hls.m3u8
 #EXTINF:0 tvg-id="TVCHILE.int" tvg-logo="https://i0.wp.com/directostv.teleame.com/wp-content/uploads/2016/05/TV-Chile-en-vivo-Online-1.png" group-title="GENERAL", TVCHILE
-http://170.244.209.30:8000/play/a007/index.m3u8
+https://streaming.onnethn.com/TV_CHILE/tracks-v1a1/mono.ts.m3u8
 #EXTINF:-1 tvg-id="DISTRITO COMEDIA.mex" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/6/6b/DistritoComediaLOGO2018.png" group-title="GENERAL",DISTRITO COMEDIA
-http://45.5.119.43:4000/play/a05l/index.m3u8
+https://streaming.onnethn.com/DISTRITO_COMEDIA_HD/tracks-v1a1/mono.ts.m3u8
 #EXTINF:0 tvg-id="COMEDY CENTRAL.int" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/6/65/Comedy_Central_Logo_2011_vertikal.png" group-title="GENERAL", COMEDY CENTRAL HD
 http://45.5.119.43:4000/play/a0hy/index.m3u8
 #EXTINF:-1 tvg-id="RCN.col" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/f/f0/RCN_NUESTRA_TELE.png" group-title="NOVELAS",RCN
@@ -122,7 +122,7 @@ https://turnerlive.warnermediacdn.com/hls/live/586495/cnngo/cnn_slate/VIDEO_0_35
 #EXTINF:0 tvg-id="CNN ESPANOL.int" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/archive/4/4c/20201109193508%21Logotipo_de_CNN_en_Espa%C3%B1ol_%281997-2010%29.png" group-title="NOTICIAS", CNN ESPANOL
 http://45.5.119.43:4000/play/a0gi/index.m3u8
 #EXTINF:-1 tvg-id="NTN24.lat" tvg-logo="https://mediaplan.com.gt/wp-content/uploads/2021/03/rcnNtn24Logo.png" group-title="NOTICIAS",NTN24
-http://190.0.241.181:8000/play/a06w/index.m3u8
+https://stream1.bitred.cl/ntn24/tracks-v1a1/mono.ts.m3u8
 #EXTINF:-1 tvg-id="C5N.ar" tvg-logo="https://i0.wp.com/directostv.teleame.com/wp-content/uploads/2016/05/C5N-en-vivo-Online.png" group-title="NOTICIAS",C5N
 http://201.217.246.42:44310/Live/3fcb6e26785fd8d415571b26dc3cf5d3/c5n_480.m3u8
 #EXTINF:-1 tvg-id="TN.ar" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/98/Tn_logo12.png" group-title="NOTICIAS",TN NOTICIAS
@@ -176,7 +176,7 @@ http://45.238.54.67:8000/play/a05g/index.m3u8
 #EXTINF:0 tvg-id="EL GOURMET.int" tvg-logo="https://s3.us-east-1.amazonaws.com/forofms.na/gallery/category_7/small.gallery_11008_7_20686.png.2bb654d8fee1bba742d4c7dceff06b88.png" group-title="EDUCACION", EL GOURMET
 http://181.189.243.251:8000/play/a0r8/index.m3u8
 #EXTINF:0 tvg-id="History.int" tvg-logo="https://1000marcas.net/wp-content/uploads/2021/04/History-Channel-Logo-2-1280x720.png" group-title="EDUCACION", HISTORY 1
-http://themyst.icu:826/SourPatchKid/nlnE4DVQUs/106764
+https://streaming.onnethn.com/HISTORY_HD/tracks-a1/mono.ts.m3u8
 #EXTINF:0 tvg-id="H2.int" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/History2Logo2019.png/636px-History2Logo2019.png" group-title="EDUCACION", HISTORY 2
 https://cors-proxy.cooks.fyi/https://streamer1.nexgen.bz/HISTORY2/index.m3u8
 #EXTINF:0 tvg-id="NATGEO.int" tvg-logo="https://wallpapers.com/images/hd/national-geographic-logo-3kerqur3d78tp1u4-3kerqur3d78tp1u4.png" group-title="EDUCACION", NAT GEO HD
@@ -204,7 +204,7 @@ https://azt-mun.otteravision.com/azt/mun/mun.m3u8
 #EXTINF:-1 tvg-id="Azteca Uno.mex" tvg-logo="https://i.pinimg.com/originals/49/59/2b/49592bc81f61aabfe7a002afd1225112.png" group-title="NOVELAS", AZTECA UNO
 https://45.172.92.111:8000/play/a001/index.m3u8
 #EXTINF:-1 tvg-id="TLNOVELAS.mex" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/6/62/Tlnovelas_logo_2021.png" group-title="NOVELAS",TLNOVELAS
-http://45.5.119.43:4000/play/a05k/index.m3u8
+https://streaming.onnethn.com/TELENOVELAS/tracks-a1/mono.ts.m3u8
 #EXTINF:-1 tvg-id="RCN MAS.col" tvg-logo="https://rcn-images.ercdn.net//content/U/ie/2127/Logo.png" group-title="NOVELAS",RCN MAS
 https://rcntv-rcnmas-1-us.plex.wurl.tv/4300.m3u8
 #EXTINF:-1 tvg-id="RCN Xtra.col" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/0/0a/Rcn-xtra_2.png" group-title="NOVELAS",RCN EXTRA
@@ -371,7 +371,7 @@ https://eu1.servers10.com:8081/8214/index.m3u8
 #EXTINF:-1 tvg-id="LaNuevaRadioTV977.ec" tvg-logo="https://i.imgur.com/19FN4Lp.png" group-title="MUSICA",La Nueva Radio TV 97.7
 https://cp.panelchs.com:1936/8112/8112/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/a/ae/Telehit_logo_2020.png" group-title="MUSICA", TELEHIT
-http://89.117.146.57/televall/YbVVqpeaWU/17.m3u8
+http://200.115.120.1:8000/play/ca048/85724013.m3u8
 #EXTINF:0 tvg-id="MTV 00s.int" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/f/f8/MTV_00s_remaster.png" group-title="MUSICA", MTV 00s HD
 http://181.189.243.251:8000/play/a0sw/index.m3u8
 #EXTINF:0 tvg-id="MTV 80s.int" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/MTV_80s_2022.png/800px-MTV_80s_2022.png" group-title="MUSICA", MTV 80s
